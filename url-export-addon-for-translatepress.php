@@ -51,6 +51,13 @@ function custom_translate_press_admin_scripts($hook)
     wp_enqueue_style('bootstrap-css', plugin_dir_url(__FILE__) . 'css/bootstrap.min.css');
     wp_enqueue_script('bootstrap-popper-js', plugin_dir_url(__FILE__) . 'js/popper.min.js', array('jquery'), null, true);
     wp_enqueue_script('bootstrap-min-js', plugin_dir_url(__FILE__) . 'js/bootstrap.min.js', array('jquery'), null, true);
+    wp_enqueue_script('custom-admin-script', plugin_dir_url(__FILE__) . 'js/admin-script.js', array('jquery'), null, true);
+
+    // Pass Ajax URL and User ID to JS
+    wp_localize_script('custom-admin-script', 'custom_admin_data', array(
+        'ajax_url' => admin_url('admin-ajax.php'),
+        'user_id'  => get_current_user_id(),
+    ));
 }
 add_action('admin_enqueue_scripts', 'custom_translate_press_admin_scripts');
 function custom_translate_press_page()
@@ -132,61 +139,6 @@ function custom_translate_press_page()
                 <?php
                 $user_id = get_current_user_id();
                 $user = get_userdata($user_id);
-                if (in_array('administrator', (array) $user->roles)) {
-                ?>
-                    <script type="text/javascript">
-                        jQuery(document).on("click", "#start_prod_translate", function(e) {
-                            var selected_lang = jQuery("#selected_country_lang").val();
-                            var update_option = jQuery("input[type='radio'][name='update_prod_url']:checked").val();
-                            var total_page = jQuery(".total_page").val();
-                            e.preventDefault();
-                            if (selected_lang) {
-                                let counter = 1; // Initialize counter
-                                jQuery("div.basic_form_translate").hide();
-                                jQuery('<div class="loader"></div>').insertAfter("div.form_translation_data");
-                                jQuery('<div class="progress"></div>').insertAfter("div.loader"); // Add a progress div
-                                jQuery('<p class="progress_text">0%</p>').insertAfter("div.progress"); // Add a progress text
-                                const intervalId = setInterval(function() {
-                                    if (counter <= total_page) {
-                                        jQuery.ajax({
-                                            type: 'POST',
-                                            dataType: "json", // add data type
-                                            url: "<?php echo admin_url('admin-ajax.php'); ?>",
-                                            data: {
-                                                action: 'start_translating_products',
-                                                selected_language: selected_lang,
-                                                updated_option: update_option,
-                                                current_page: counter,
-                                                total_page: total_page,
-                                                user_id: <?php echo $user_id; ?>
-                                            },
-                                            success: function(response) {},
-                                            error: function(response) { // Changed from 'data' to 'response'
-                                                alert("error");
-                                            }
-                                        });
-                                        // Calculate and update percentage
-                                        let percentage = Math.round((counter / total_page) * 100);
-                                        jQuery("p.progress_text").text(percentage + "%");
-                                        jQuery(".progress").css("width", percentage + "%");
-                                        counter++; // Increment the counter
-                                    } else {
-                                        jQuery("div.loader").remove();
-                                        jQuery("div.progress").remove(); // Remove progress div
-                                        jQuery("p.progress_text").remove(); // Remove progress text
-                                        jQuery("div.basic_form_translate").show();
-                                        jQuery(".success_message").remove();
-                                        jQuery('<p class="success_message">URL is updated successfully.</p>').insertAfter("#start_prod_translate");
-                                        clearInterval(intervalId); // Clear the interval when the counter exceeds total_page
-                                    }
-                                }, 3000);
-                            } else {
-                                alert("please select any language");
-                            }
-                        });
-                    </script>
-                <?php
-                }
                 ?>
             </div>
             <div class="tab-pane fade" id="export-translate" role="tabpanel" aria-labelledby="export-translate-tab" tabindex="0">
@@ -201,57 +153,6 @@ function custom_translate_press_page()
                 <input type="hidden" name="export_file_name" id="total_pages" value="<?php echo $total_pages; ?>">
                 <input type="button" class="btn btn-success" value="Export products" id="export_products_csv">
                 <a href="" class="btn" id="view_file_csv" style="display:none;">View File</a>
-                <script type="text/javascript">
-                    jQuery(document).on("click", "#export_products_csv", function(e) {
-                        e.preventDefault();
-                        var file_name = jQuery("#export_file_name").val();
-                        var total_page = jQuery("#total_pages").val();
-                        // var total_page = 2;
-                        var post_status = jQuery("#select_post_type").val();
-                        let counter = 1;
-                        jQuery('<div class="loader"></div>').insertBefore("#export_products_csv");
-                        jQuery('<div class="progress"></div>').insertAfter("div.loader"); // Add a progress div
-                        jQuery('<p class="progress_text">0%</p>').insertAfter("div.progress"); // Add a progress text
-                        // if (counter <= total_page)
-                        const intervalId = setInterval(function() {
-                            if (counter <= total_page) {
-                                jQuery.ajax({
-                                    type: 'GET',
-                                    dataType: "json", // add data type
-                                    url: "<?php echo admin_url('admin-ajax.php'); ?>",
-                                    data: {
-                                        action: 'generate_csv_file',
-                                        nonce: my_ajax_object.nonce, // Include nonce
-                                        file_name: file_name,
-                                        page_number: counter,
-                                        post_status: post_status
-                                    },
-                                    success: function(data, response) {},
-                                    error: function(response) { // Changed from 'data' to 'response'
-                                        alert("error");
-                                    },
-                                    complete: function(data, jqXHR, textStatus) {
-                                        if (counter == total_page) {
-                                            var fileurl = data.responseJSON.data.file_url;
-                                            // window.location.href = fileurl;
-                                            jQuery("a#view_file_csv").attr('href', fileurl);
-                                            jQuery("a#view_file_csv").hide();
-                                        }
-                                    }
-                                });
-                                // Calculate and update percentage
-                                let percentage = Math.round((counter / total_page) * 100);
-                                jQuery("p.progress_text").text(percentage + "%");
-                                jQuery(".progress").css("width", percentage + "%");
-                                counter++; // Increment the counter
-                            } else {
-                                clearInterval(intervalId);
-                                jQuery("div.loader").remove();
-                                jQuery("a#view_file_csv").show();
-                            }
-                        }, 3000);
-                    });
-                </script>
             </div>
         </div>
     </div>
