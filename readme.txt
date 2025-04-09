@@ -1,15 +1,17 @@
 === URL Export Addon for TranslatePress ===
 Contributors: bhavin,abnjunction  
-Tags: translatepress, woocommerce, multilingual, url export, seo, marketplace, google merchant center  
+Tags: translatepress, woocommerce, multilingual, url export, seo 
 Requires at least: 5.0  
 Tested up to: 6.7 
-Stable tag: 1.0.0  
+Stable tag: 1.0.1  
 License: GPL-2.0+  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html  
 Text Domain: url-export-addon-for-translatepress  
 Domain Path: /languages  
 Author: ABN Junction  
 Author URI: https://www.abnjunction.com  
+
+Easily export WooCommerce product URLs translated with TranslatePress into a multilingual CSV file for SEO and marketplace use.
 
 == Description ==  
 
@@ -47,12 +49,12 @@ Currently, this plugin supports **WooCommerce product pages only**. Future updat
 
 == Changelog ==  
 
-= 1.0.0 =  
+= 1.0.1 =  
 - Initial release with **WooCommerce product URL export functionality** for TranslatePress.  
 
 == Upgrade Notice ==  
 
-= 1.0.0 =  
+= 1.0.1 =  
 This is the **first version** of the plugin. Ensure **TranslatePress is installed** before using the export feature.  
 
 == Support ==  
