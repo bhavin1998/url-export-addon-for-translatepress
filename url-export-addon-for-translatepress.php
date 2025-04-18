@@ -43,16 +43,48 @@ function abn_translate_press_menu()
         6
     );
 }
-function abn_translate_press_admin_scripts($hook) {
+function abn_translate_press_admin_scripts($hook)
+{
     if ($hook !== 'toplevel_page_custom-translate-press') {
         return;
     }
 
     // Enqueue styles and scripts securely
-    wp_enqueue_style('bootstrap-css', plugin_dir_url(__FILE__) . 'css/bootstrap.min.css', array(), '5.3.0', 'all');
-    wp_enqueue_script('bootstrap-popper-js', plugin_dir_url(__FILE__) . 'js/popper.min.js', array('jquery'), null, true);
-    wp_enqueue_script('bootstrap-min-js', plugin_dir_url(__FILE__) . 'js/bootstrap.min.js', array('jquery'), null, true);
-    wp_enqueue_script('abn-admin-script', plugin_dir_url(__FILE__) . 'js/admin-script.js', array('jquery'), null, true);
+    // Load Bootstrap CSS
+    wp_enqueue_style(
+        'abn-bootstrap-css',
+        plugin_dir_url(__FILE__) . 'css/bootstrap.min.css',
+        array(),
+        '5.3.0',
+        'all'
+    );
+
+    // Load Popper JS
+    wp_enqueue_script(
+        'abn-bootstrap-popper',
+        plugin_dir_url(__FILE__) . 'js/popper.min.js',
+        array(),
+        '2.11.6', // Use actual version if known
+        true
+    );
+
+    // Load Bootstrap JS
+    wp_enqueue_script(
+        'abn-bootstrap-js',
+        plugin_dir_url(__FILE__) . 'js/bootstrap.min.js',
+        array('jquery', 'abn-bootstrap-popper'), // Add Popper as dependency
+        '5.3.0',
+        true
+    );
+
+    // Load your plugin’s admin script
+    wp_enqueue_script(
+        'abn-admin-script',
+        plugin_dir_url(__FILE__) . 'js/admin-script.js',
+        array('jquery'),
+        '1.0.0', // Replace with your script version
+        true
+    );
 
     // Pass Ajax URL and User ID to JS
     wp_localize_script('abn-admin-script', 'custom_admin_data', array(
@@ -62,31 +94,32 @@ function abn_translate_press_admin_scripts($hook) {
 }
 add_action('admin_enqueue_scripts', 'abn_translate_press_admin_scripts');
 
-function abn_translate_press_page() {
-    ?>
+function abn_translate_press_page()
+{
+?>
     <div class="wrap form_translation_data">
         <h1><?php esc_html_e('Custom Translate Press Admin', 'url-export-addon-for-translatepress'); ?></h1>
 
         <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="general-setting-tab" data-bs-toggle="pill" 
-                        data-bs-target="#general-setting" type="button" role="tab" aria-controls="general-setting" 
-                        aria-selected="true">
+                <button class="nav-link active" id="general-setting-tab" data-bs-toggle="pill"
+                    data-bs-target="#general-setting" type="button" role="tab" aria-controls="general-setting"
+                    aria-selected="true">
                     <?php esc_html_e('General Setting', 'url-export-addon-for-translatepress'); ?>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="export-translate-tab" data-bs-toggle="pill" 
-                        data-bs-target="#export-translate" type="button" role="tab" aria-controls="export-translate" 
-                        aria-selected="false">
+                <button class="nav-link" id="export-translate-tab" data-bs-toggle="pill"
+                    data-bs-target="#export-translate" type="button" role="tab" aria-controls="export-translate"
+                    aria-selected="false">
                     <?php esc_html_e('Export', 'url-export-addon-for-translatepress'); ?>
                 </button>
             </li>
         </ul>
 
         <div class="tab-content" id="pills-tabContent">
-            <div class="tab-pane fade show active" id="general-setting" role="tabpanel" 
-                 aria-labelledby="general-setting-tab" tabindex="0">
+            <div class="tab-pane fade show active" id="general-setting" role="tabpanel"
+                aria-labelledby="general-setting-tab" tabindex="0">
                 <div class="basic_form_translate">
                     <style>
                         .loader {
@@ -97,11 +130,20 @@ function abn_translate_press_page() {
                             height: 120px;
                             animation: spin 2s linear infinite;
                         }
+
                         @keyframes spin {
-                            0% { transform: rotate(0deg); }
-                            100% { transform: rotate(360deg); }
+                            0% {
+                                transform: rotate(0deg);
+                            }
+
+                            100% {
+                                transform: rotate(360deg);
+                            }
                         }
-                        p.success_message { color: green; }
+
+                        p.success_message {
+                            color: green;
+                        }
                     </style>
 
                     <?php
@@ -153,20 +195,20 @@ function abn_translate_press_page() {
 
                 <?php $current_datetime = current_datetime()->format('Ymd_His'); ?>
 
-                <input type="hidden" name="export_file_name" id="export_file_name" 
-                       value="<?php echo esc_attr($current_datetime); ?>">
-                <input type="hidden" name="export_file_name" id="total_pages" 
-                       value="<?php echo esc_attr($total_pages); ?>">
+                <input type="hidden" name="export_file_name" id="export_file_name"
+                    value="<?php echo esc_attr($current_datetime); ?>">
+                <input type="hidden" name="export_file_name" id="total_pages"
+                    value="<?php echo esc_attr($total_pages); ?>">
 
-                <input type="button" class="btn btn-success" value="<?php esc_attr_e('Export products', 'url-export-addon-for-translatepress'); ?>" 
-                       id="export_products_csv">
+                <input type="button" class="btn btn-success" value="<?php esc_attr_e('Export products', 'url-export-addon-for-translatepress'); ?>"
+                    id="export_products_csv">
                 <a href="#" class="btn" id="view_file_csv" style="display:none;">
                     <?php esc_html_e('View File', 'url-export-addon-for-translatepress'); ?>
                 </a>
             </div>
         </div>
     </div>
-    <?php
+<?php
 }
 
 add_action('wp_ajax_start_translating_products', 'abn_translating_products_callback');
@@ -319,7 +361,8 @@ function abn_translatepress_plugin_callback(WP_REST_Request $request)
 add_action('wp_ajax_generate_csv_file', 'abn_csv_file_callback');
 add_action('wp_ajax_nopriv_generate_csv_file', 'abn_csv_file_callback');
 
-function abn_csv_file_callback() {
+function abn_csv_file_callback()
+{
     // Ensure nonce is set and verify it properly
     if (!isset($_GET['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['nonce'])), 'generate_csv_nonce')) {
         wp_send_json_error(["error" => "Invalid request."], 403);
