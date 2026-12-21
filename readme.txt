@@ -1,5 +1,5 @@
 === URL Export Addon for TranslatePress ===
-Contributors: bhavin,abnjunction  
+Contributors: bhavin  
 Tags: translatepress, woocommerce, multilingual, url export, seo 
 Requires at least: 5.0  
 Tested up to: 6.8
